@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio — D3 Studio</title>
+<meta name="description" content="D3 Studio portfolio — Fencing drawings, fabrication detailing, working drawings, and presentation documentation prepared for project delivery." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:        #0F1115;
+    --paper:      #F4F1EA;
+    --paper-2:    #EAE6DC;
+    --blueprint:  #0B2D5B;
+    --cyan:       #4FB6D4;
+    --accent:     #D94E1F;
+    --line:       rgba(15,17,21,0.15);
+    --line-strong:rgba(15,17,21,0.35);
+    --muted:      rgba(15,17,21,0.52);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* grid texture */
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(15,17,21,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,17,21,0.03) 1px, transparent 1px);
+    background-size:32px 32px;
+    pointer-events:none;z-index:1;
+  }
+
+  .wrap{position:relative;z-index:2}
+
+  /* =========== NAV =========== */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(244,241,234,0.88);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1440px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;
+  }
+  .logo-svg{height:44px;width:auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .logo{
+    display:flex;align-items:center;gap:12px;
+    text-decoration:none;color:var(--ink);
+  }
+  .logo-mark{
+    width:38px;height:38px;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;
+    position:relative;
+  }
+  .logo-mark::after{content:'';position:absolute;inset:-4px;border:1px solid var(--line-strong)}
+  .logo-text{display:flex;flex-direction:column;line-height:1}
+  .logo-text strong{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;letter-spacing:-0.02em}
+  .logo-text span{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+  .nav-links{display:flex;gap:36px;align-items:center}
+  .nav-links a{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.1em;
+    text-transform:uppercase;color:var(--ink);text-decoration:none;padding:4px 0;
+    transition:color .2s;
+  }
+  .nav-links a::before{content:attr(data-num);color:var(--muted);margin-right:8px;font-size:10px}
+  .nav-links a:hover{color:var(--accent)}
+  .nav-links a.active{color:var(--accent)}
+
+  .nav-cta{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.12em;
+    text-transform:uppercase;background:var(--ink);color:var(--paper);
+    padding:12px 20px;text-decoration:none;
+    display:flex;align-items:center;gap:10px;transition:background .25s;
+  }
+  .nav-cta:hover{background:var(--accent)}
+  .nav-cta .arrow{transition:transform .25s}
+  .nav-cta:hover .arrow{transform:translateX(4px)}
+
+  /* =========== PAGE HEADER =========== */
+  .page-header{
+    max-width:1440px;margin:0 auto;
+    padding:64px 40px 48px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .ph-top{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:40px;
+  }
+  .ph-label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);
+  }
+  .ph-count{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);
+  }
+  .ph-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(56px,9vw,120px);
+    line-height:0.9;letter-spacing:-0.04em;
+    margin-bottom:0;
+  }
+  .ph-title .ital{
+    font-style:italic;font-weight:300;color:var(--blueprint);
+    font-family:'DM Sans',sans-serif;
+  }
+
+  /* filter tabs */
+  .filter-bar{
+    max-width:1440px;margin:0 auto;
+    padding:24px 40px;
+    display:flex;gap:8px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+  }
+  .filter-btn{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.12em;text-transform:uppercase;
+    padding:8px 16px;
+    border:1px solid var(--line-strong);
+    background:transparent;color:var(--ink);
+    cursor:pointer;transition:all .2s;
+  }
+  .filter-btn:hover,.filter-btn.active{
+    background:var(--ink);color:var(--paper);border-color:var(--ink);
+  }
+
+  /* =========== PROJECT STRIPS =========== */
+  .projects{max-width:1440px;margin:0 auto}
+
+  /* --- Strip layout --- */
+  .strip{
+    display:grid;
+    border-bottom:1px solid var(--line-strong);
+    transition:background .3s;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .strip:hover{background:var(--paper-2)}
+
+  /* Alternate: image-left / image-right */
+  .strip.img-left{grid-template-columns: 55% 1fr}
+  .strip.img-right{grid-template-columns: 1fr 55%}
+
+  /* Image pane */
+  .strip-visual{
+    position:relative;
+    overflow:hidden;
+    min-height:460px;
+    background:var(--ink);
+  }
+  .strip.img-right .strip-visual{order:2}
+
+  /* SVG illustration canvas replacing actual images */
+  .strip-visual svg{
+    width:100%;height:100%;
+    position:absolute;inset:0;
+  }
+
+  /* Drawing-style illustration fills */
+  .vis-fencing{background:#1a2d4a}
+  .vis-kitchen{background:#13232e}
+  .vis-working{background:#0f1a28}
+  .vis-presentation{background:#1c1812}
+  .vis-sections{background:#141e2a}
+
+  .vis-overlay{
+    position:absolute;inset:0;
+    background:linear-gradient(135deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%);
+  }
+
+  /* Category badge on image */
+  .strip-badge{
+    position:absolute;top:28px;left:28px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    letter-spacing:0.18em;text-transform:uppercase;
+    padding:6px 12px;
+    background:rgba(244,241,234,0.12);
+    border:1px solid rgba(244,241,234,0.25);
+    color:rgba(244,241,234,0.9);
+    backdrop-filter:blur(6px);
+  }
+  .strip.img-right .strip-badge{left:auto;right:28px}
+
+  /* Project number watermark */
+  .strip-num-bg{
+    position:absolute;bottom:-20px;right:-10px;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:180px;line-height:1;letter-spacing:-0.06em;
+    color:rgba(255,255,255,0.05);
+    pointer-events:none;user-select:none;
+  }
+
+  /* Info pane */
+  .strip-info{
+    padding:52px 56px;
+    display:flex;flex-direction:column;
+    justify-content:space-between;
+    gap:32px;
+    border-left:1px solid var(--line);
+  }
+  .strip.img-right .strip-info{
+    border-left:none;border-right:1px solid var(--line);
+    order:1;
+  }
+
+  .si-meta{
+    display:flex;justify-content:space-between;align-items:flex-start;
+  }
+  .si-index{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.18em;color:var(--muted);
+  }
+  .si-discipline{
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    letter-spacing:0.14em;text-transform:uppercase;
+    padding:5px 10px;border:1px solid var(--accent);
+    color:var(--accent);
+  }
+
+  .si-body{flex:1;display:flex;flex-direction:column;gap:18px}
+
+  .si-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(28px,3.5vw,46px);
+    line-height:1.05;letter-spacing:-0.03em;
+  }
+  .si-title .ital{
+    font-style:italic;font-weight:300;color:var(--blueprint);
+    font-family:'DM Sans',sans-serif;
+  }
+
+  .si-location{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;
+  }
+
+  .si-desc{
+    font-size:15px;line-height:1.65;color:var(--muted);
+    max-width:420px;
+  }
+
+  .si-specs{
+    display:flex;flex-wrap:wrap;gap:0;
+    border:1px solid var(--line);
+  }
+  .spec-cell{
+    padding:14px 20px;
+    border-right:1px solid var(--line);
+    flex:1;min-width:120px;
+  }
+  .spec-cell:last-child{border-right:none}
+  .spec-label{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;
+    letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:5px;
+  }
+  .spec-val{
+    font-family:'Space Grotesk',sans-serif;font-weight:500;
+    font-size:14px;letter-spacing:-0.01em;
+  }
+
+  .si-outputs{
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .output-line{
+    font-size:13.5px;color:var(--muted);
+    padding-left:20px;position:relative;
+    line-height:1.5;
+  }
+  .output-line::before{
+    content:'—';position:absolute;left:0;
+    color:var(--accent);font-size:11px;top:2px;
+  }
+
+  .si-foot{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:24px;
+    border-top:1px dashed var(--line-strong);
+  }
+  .si-tags{
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);
+  }
+  .view-btn{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--ink);text-decoration:none;
+    display:flex;align-items:center;gap:8px;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:2px;
+    transition:all .2s;
+  }
+  .strip:hover .view-btn{color:var(--accent);border-color:var(--accent)}
+  .view-btn .arrow{transition:transform .25s}
+  .strip:hover .view-btn .arrow{transform:translateX(5px)}
+
+  /* =========== DRAWING ILLUSTRATIONS =========== */
+  /* SVG blueprint-style illustrations for each project */
+
+  /* =========== CTA STRIP =========== */
+  .folio-cta{
+    background:var(--ink);color:var(--paper);
+    padding:100px 40px;
+    position:relative;overflow:hidden;
+  }
+  .folio-cta::before{
+    content:'';position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px);
+    background-size:48px 48px;pointer-events:none;
+  }
+  .folio-cta-inner{
+    max-width:1440px;margin:0 auto;
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:1.2fr 1fr;
+    gap:60px;align-items:center;
+  }
+  .folio-cta h2{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(40px,6vw,80px);
+    line-height:0.95;letter-spacing:-0.04em;
+  }
+  .folio-cta h2 .ital{
+    font-style:italic;font-weight:300;color:var(--cyan);
+    font-family:'DM Sans',sans-serif;
+  }
+  .folio-cta p{
+    font-size:17px;line-height:1.6;
+    color:rgba(244,241,234,0.65);margin-top:24px;
+    max-width:420px;
+  }
+  .cta-btns{display:flex;flex-direction:column;gap:16px}
+  .cta-btn{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 28px;background:rgba(255,255,255,0.08);
+    color:var(--paper);text-decoration:none;
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    letter-spacing:0.12em;text-transform:uppercase;
+    border:1px solid rgba(255,255,255,0.15);
+    transition:all .25s;
+  }
+  .cta-btn:hover{background:var(--accent);border-color:var(--accent)}
+  .cta-btn.solid{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .cta-btn.solid:hover{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+  .cta-btn .arrow{transition:transform .25s}
+  .cta-btn:hover .arrow{transform:translateX(6px)}
+
+  /* =========== FOOTER =========== */
+  footer{
+    background:var(--ink);color:var(--paper);
+    padding:60px 0 32px;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .foot-inner{max-width:1440px;margin:0 auto;padding:0 40px}
+  .foot-bottom{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:0.12em;text-transform:uppercase;
+    color:rgba(244,241,234,0.35);
+    padding-top:0;
+  }
+
+  /* =========== RESPONSIVE =========== */
+  @media(max-width:1024px){
+    .nav-links{display:none}
+    .strip.img-left,.strip.img-right{grid-template-columns:1fr}
+    .strip-visual{min-height:300px;order:1 !important}
+    .strip-info{order:2 !important;border-left:none !important;border-right:none !important;padding:36px 32px}
+    .strip.img-right .strip-badge{left:28px;right:auto}
+    .folio-cta-inner{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .nav-inner{padding:14px 20px}
+    .page-header{padding:48px 20px 36px}
+    .filter-bar{padding:16px 20px}
+    .strip-info{padding:28px 20px}
+    .si-specs{flex-direction:column}
+    .spec-cell{border-right:none;border-bottom:1px solid var(--line)}
+    .spec-cell:last-child{border-bottom:none}
+    .folio-cta{padding:64px 20px}
+    .foot-inner{padding:0 20px}
+    .foot-bottom{flex-direction:column;gap:10px;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html">
+      <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+        <circle cx="82" cy="116" r="64" fill="#03AAA9"/>
+        <circle cx="82" cy="116" r="36" fill="white"/>
+        <rect x="118" y="34" width="26" height="146" fill="#03AAA9"/>
+        <path d="M 146 34 C 180 34 270 38 270 82 C 270 102 254 114 234 118 C 258 124 274 140 272 166 C 270 196 214 200 170 198 L 146 198 L 146 180 C 164 180 220 182 234 166 C 246 152 234 134 208 130 L 162 130 L 162 108 L 208 108 C 232 104 246 88 238 72 C 230 56 196 50 162 50 L 146 50 Z" fill="#0A1D5D"/>
+        <text x="152" y="220" font-family="'Trebuchet MS',Arial,sans-serif" font-size="26" font-weight="500" letter-spacing="2" fill="#0A1D5D">studio</text>
+        <text x="6" y="238" font-family="Georgia,serif" font-size="14.5" font-style="italic" letter-spacing="0.5" fill="#0A1D5D">Design . Draft . Detail</text>
+      </svg>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-num="01">Home</a>
+      <a href="index.html#services" data-num="02">Services</a>
+      <a href="about.html" data-num="03">About</a>
+      <a href="portfolio.html" data-num="04" class="active">Portfolio</a>
+      <a href="contact.html" data-num="05">Contact</a>
+    </div>
+    <a class="nav-cta" href="contact.html">
+      <span>Start a Project</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="ph-top">
+    <span class="ph-label">§ 05 — Project Portfolio</span>
+    <span class="ph-count">06 Projects · Rev. 2026</span>
+  </div>
+  <h1 class="ph-title">
+    Work that<br/>
+    <span class="ital">builds.</span>
+  </h1>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="filter-btn active">All Projects</button>
+  <button class="filter-btn">Fencing</button>
+  <button class="filter-btn">Fabrication</button>
+  <button class="filter-btn">Working Drawings</button>
+  <button class="filter-btn">Presentation</button>
+</div>
+
+<!-- =========== PROJECTS =========== -->
+<div class="projects">
+
+  <!-- PROJECT 01 — Fencing for a Residence, Dominic -->
+  <div class="strip img-left">
+
+    <div class="strip-visual vis-fencing">
+      <!-- Blueprint-style fencing illustration -->
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid1" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.08)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#1a2d4a"/>
+        <rect width="700" height="460" fill="url(#grid1)"/>
+
+        <!-- Fencing plan view — horizontal slat fence -->
+        <!-- Ground line -->
+        <line x1="60" y1="340" x2="640" y2="340" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+
+        <!-- Posts -->
+        <rect x="80" y="180" width="14" height="160" fill="none" stroke="rgba(79,182,212,0.7)" stroke-width="1.2"/>
+        <rect x="200" y="180" width="14" height="160" fill="none" stroke="rgba(79,182,212,0.7)" stroke-width="1.2"/>
+        <rect x="320" y="180" width="14" height="160" fill="none" stroke="rgba(79,182,212,0.7)" stroke-width="1.2"/>
+        <rect x="440" y="180" width="14" height="160" fill="none" stroke="rgba(79,182,212,0.7)" stroke-width="1.2"/>
+        <rect x="560" y="180" width="14" height="160" fill="none" stroke="rgba(79,182,212,0.7)" stroke-width="1.2"/>
+
+        <!-- Horizontal slats -->
+        <rect x="94" y="188" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="202" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="216" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="230" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="244" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="258" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="272" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="286" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="300" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="94" y="314" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+
+        <rect x="214" y="188" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="202" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="216" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="230" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="244" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="258" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="272" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="286" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="300" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="214" y="314" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+
+        <rect x="334" y="188" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="202" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="216" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="230" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="244" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="258" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="272" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="286" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="300" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="334" y="314" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+
+        <rect x="454" y="188" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="202" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="216" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="230" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="244" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="258" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="272" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="286" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="300" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <rect x="454" y="314" width="106" height="8" fill="rgba(79,182,212,0.18)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+
+        <!-- Dimension lines -->
+        <line x1="80" y1="160" x2="214" y2="160" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="80" y1="155" x2="80" y2="165" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="214" y1="155" x2="214" y2="165" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <text x="147" y="154" font-family="JetBrains Mono" font-size="9" fill="rgba(79,182,212,0.6)" text-anchor="middle">2038</text>
+
+        <!-- Detail callout -->
+        <circle cx="200" cy="230" r="22" fill="none" stroke="rgba(217,78,31,0.6)" stroke-width="1"/>
+        <line x1="222" y1="218" x2="280" y2="190" stroke="rgba(217,78,31,0.5)" stroke-width="0.8" stroke-dasharray="3,3"/>
+        <text x="285" y="188" font-family="JetBrains Mono" font-size="8" fill="rgba(217,78,31,0.8)">DETAIL-A</text>
+        <text x="285" y="200" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.5)">65x15mm slat</text>
+        <text x="285" y="212" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.5)">10mm gap</text>
+
+        <!-- Sheet title block -->
+        <rect x="440" y="380" width="220" height="60" fill="none" stroke="rgba(79,182,212,0.25)" stroke-width="0.8"/>
+        <line x1="440" y1="398" x2="660" y2="398" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <text x="450" y="394" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">PROJECT</text>
+        <text x="450" y="407" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.7)">FENCING — RESIDENCE</text>
+        <text x="450" y="420" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">DRAWN BY: RESHMA</text>
+        <text x="450" y="432" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">SCALE: AS SHOWN</text>
+
+        <text class="strip-num-bg" x="380" y="420" font-family="Space Grotesk" font-size="180" fill="rgba(255,255,255,0.04)" text-anchor="end">01</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Fencing &amp; Metal Fab</div>
+    </div>
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 01 / 06</span>
+        <span class="si-discipline">Fencing</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">Fencing for a <span class="ital">Residence</span></h2>
+          <div class="si-location">📍 Newcomb St, Portalington · Residential</div>
+        </div>
+
+        <p class="si-desc">
+          A complete fencing documentation set for a modern residence bordered by multi-unit developments. Three fencing systems — Horizontal Slats (front), Vertical Slats (back), and privacy screening — each selected and detailed for their site-specific purpose.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">Option selection and scope of works documentation</div>
+          <div class="output-line">Front fence: 65×15mm horizontal slat panel drawings with plan and Detail-A</div>
+          <div class="output-line">Back fence: 65×15mm vertical slat — 6 panel configurations with dimensions</div>
+          <div class="output-line">Gate detailing with sliding gate layout</div>
+          <div class="output-line">Pre-assembled slat panel assembly guide (Steps A–C)</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Project Type</div>
+          <div class="spec-val">Residential</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Fencing Systems</div>
+          <div class="spec-val">3 types</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Output</div>
+          <div class="spec-val">Fabrication-ready</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">Aluminium · Horizontal · Vertical · Gate</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 02 — Fabrication Drawings (Kitchen & Joinery) -->
+  <div class="strip img-right">
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 02 / 06</span>
+        <span class="si-discipline">Fabrication</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">Kitchen &amp; Joinery <span class="ital">Detailing</span></h2>
+          <div class="si-location">📍 Residence Documentation · SKS Associates</div>
+        </div>
+
+        <p class="si-desc">
+          A comprehensive fabrication drawing set for a residence — covering all window types, door schedules, joinery cross-sections, kitchen sectional elevations, and counter detailing. Each sheet prepared for direct use by the fabricator on the floor.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">Window schedule: W1, W2, W3, W4, KW1, V-Ventilator — 13 types documented</div>
+          <div class="output-line">Door schedule: D, D1, D2, DD, FW2, FW3 — elevation and section drawings</div>
+          <div class="output-line">Joinery cross-sections: 9 section cuts (A–K) at scale 1:5</div>
+          <div class="output-line">Kitchen layout: sectional elevation + plan with counter details</div>
+          <div class="output-line">Top shelf, open shelf, shutter, and pelmet detailing</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Sheet Scale</div>
+          <div class="spec-val">1:5 / 1:10</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Drawing Types</div>
+          <div class="spec-val">13 joinery</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Output</div>
+          <div class="spec-val">Shop-ready</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">Kitchen · Windows · Doors · Joinery</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+
+    <div class="strip-visual vis-kitchen">
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.06)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#13232e"/>
+        <rect width="700" height="460" fill="url(#grid2)"/>
+
+        <!-- Kitchen sectional elevation -->
+        <!-- Base cabinet outline -->
+        <rect x="60" y="200" width="580" height="120" fill="none" stroke="rgba(79,182,212,0.6)" stroke-width="1.2"/>
+        <!-- Counter top -->
+        <rect x="60" y="195" width="580" height="12" fill="rgba(79,182,212,0.15)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <!-- Kick panel -->
+        <rect x="60" y="308" width="580" height="12" fill="rgba(79,182,212,0.1)" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+
+        <!-- Cabinet doors -->
+        <rect x="65" y="205" width="88" height="100" fill="none" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <rect x="70" y="210" width="78" height="90" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <rect x="165" y="205" width="88" height="100" fill="none" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <rect x="170" y="210" width="78" height="90" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <rect x="265" y="205" width="88" height="100" fill="none" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <rect x="270" y="210" width="78" height="90" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <rect x="365" y="205" width="88" height="100" fill="none" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <rect x="370" y="210" width="78" height="90" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <rect x="465" y="205" width="88" height="100" fill="none" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <rect x="470" y="210" width="78" height="90" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.5"/>
+        <!-- Door handles -->
+        <circle cx="148" cy="255" r="3" fill="rgba(79,182,212,0.5)"/>
+        <circle cx="248" cy="255" r="3" fill="rgba(79,182,212,0.5)"/>
+        <circle cx="348" cy="255" r="3" fill="rgba(79,182,212,0.5)"/>
+        <circle cx="448" cy="255" r="3" fill="rgba(79,182,212,0.5)"/>
+        <circle cx="548" cy="255" r="3" fill="rgba(79,182,212,0.5)"/>
+
+        <!-- Upper cabinets -->
+        <rect x="60" y="80" width="580" height="90" fill="none" stroke="rgba(79,182,212,0.5)" stroke-width="1"/>
+        <rect x="65" y="85" width="88" height="80" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <rect x="165" y="85" width="88" height="80" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <rect x="265" y="85" width="88" height="80" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <rect x="365" y="85" width="88" height="80" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <rect x="465" y="85" width="88" height="80" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <!-- Handle line lower -->
+        <line x1="70" y1="148" x2="148" y2="148" stroke="rgba(79,182,212,0.3)" stroke-width="1.5"/>
+        <line x1="170" y1="148" x2="248" y2="148" stroke="rgba(79,182,212,0.3)" stroke-width="1.5"/>
+        <line x1="270" y1="148" x2="348" y2="148" stroke="rgba(79,182,212,0.3)" stroke-width="1.5"/>
+        <line x1="370" y1="148" x2="448" y2="148" stroke="rgba(79,182,212,0.3)" stroke-width="1.5"/>
+        <line x1="470" y1="148" x2="548" y2="148" stroke="rgba(79,182,212,0.3)" stroke-width="1.5"/>
+
+        <!-- Top shelf -->
+        <rect x="60" y="60" width="580" height="14" fill="rgba(79,182,212,0.1)" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <text x="120" y="56" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)">TOP SHELF</text>
+
+        <!-- Dimension lines -->
+        <line x1="55" y1="80" x2="55" y2="195" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <line x1="50" y1="80" x2="60" y2="80" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <line x1="50" y1="195" x2="60" y2="195" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <text x="30" y="142" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" transform="rotate(-90,30,142)">900H</text>
+
+        <!-- Labels -->
+        <text x="350" y="400" font-family="JetBrains Mono" font-size="9" fill="rgba(79,182,212,0.4)" text-anchor="middle">SECTIONAL ELEVATION — KITCHEN  SCALE 1:20</text>
+        <line x1="60" y1="390" x2="640" y2="390" stroke="rgba(79,182,212,0.15)" stroke-width="0.5"/>
+
+        <!-- Sheet block -->
+        <rect x="440" y="408" width="220" height="44" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.8"/>
+        <text x="450" y="422" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.6)">FABRICATION DRAWING</text>
+        <text x="450" y="434" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">DRAWN: RESHMA  ·  SKS ASSOCIATES</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Kitchen &amp; Fabrication</div>
+    </div>
+  </div>
+
+  <!-- PROJECT 03 — Working Drawings (Residence Changanacherry) -->
+  <div class="strip img-left">
+
+    <div class="strip-visual vis-working">
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid3" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.06)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#0f1a28"/>
+        <rect width="700" height="460" fill="url(#grid3)"/>
+
+        <!-- Floor plan illustration -->
+        <!-- Outer walls -->
+        <rect x="80" y="80" width="540" height="300" fill="none" stroke="rgba(79,182,212,0.6)" stroke-width="2.5"/>
+
+        <!-- Interior walls -->
+        <line x1="280" y1="80" x2="280" y2="250" stroke="rgba(79,182,212,0.5)" stroke-width="2"/>
+        <line x1="280" y1="270" x2="280" y2="380" stroke="rgba(79,182,212,0.5)" stroke-width="2"/>
+        <line x1="80" y1="230" x2="280" y2="230" stroke="rgba(79,182,212,0.5)" stroke-width="2"/>
+        <line x1="80" y1="170" x2="180" y2="170" stroke="rgba(79,182,212,0.4)" stroke-width="1.5"/>
+        <line x1="430" y1="80" x2="430" y2="200" stroke="rgba(79,182,212,0.4)" stroke-width="1.5"/>
+        <line x1="430" y1="200" x2="620" y2="200" stroke="rgba(79,182,212,0.4)" stroke-width="1.5"/>
+        <line x1="430" y1="280" x2="620" y2="280" stroke="rgba(79,182,212,0.4)" stroke-width="1.5"/>
+
+        <!-- Door swings -->
+        <path d="M 180 170 Q 200 150 200 170" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <path d="M 280 255 Q 300 255 300 270" fill="none" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+
+        <!-- Room labels -->
+        <text x="160" y="135" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">MASTER BED</text>
+        <text x="160" y="146" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.35)" text-anchor="middle">420 × 360</text>
+        <text x="160" y="200" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">LIVING ROOM</text>
+        <text x="160" y="211" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.35)" text-anchor="middle">420 × 360</text>
+        <text x="160" y="305" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">VERANDAH</text>
+        <text x="450" y="135" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">BED ROOM</text>
+        <text x="450" y="146" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.35)" text-anchor="middle">420 × 360</text>
+        <text x="520" y="240" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">KITCHEN</text>
+        <text x="520" y="330" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">DINING</text>
+        <text x="350" y="220" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.45)" text-anchor="middle">COURTYARD</text>
+
+        <!-- Dimension lines -->
+        <line x1="80" y1="60" x2="620" y2="60" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <line x1="80" y1="55" x2="80" y2="65" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <line x1="620" y1="55" x2="620" y2="65" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <line x1="280" y1="55" x2="280" y2="65" stroke="rgba(79,182,212,0.35)" stroke-width="0.7"/>
+        <text x="180" y="52" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" text-anchor="middle">1329</text>
+        <text x="450" y="52" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" text-anchor="middle">1329</text>
+
+        <!-- Grid references -->
+        <circle cx="80" cy="80" r="8" fill="none" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <text x="80" y="84" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.6)" text-anchor="middle">1</text>
+        <circle cx="280" cy="80" r="8" fill="none" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <text x="280" y="84" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.6)" text-anchor="middle">5</text>
+        <circle cx="620" cy="80" r="8" fill="none" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <text x="620" y="84" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.6)" text-anchor="middle">11</text>
+
+        <!-- Title -->
+        <text x="350" y="408" font-family="JetBrains Mono" font-size="9" fill="rgba(79,182,212,0.4)" text-anchor="middle">GROUND FLOOR PLAN  SCALE 1:50</text>
+
+        <!-- Sheet block -->
+        <rect x="440" y="418" width="220" height="34" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.8"/>
+        <text x="450" y="430" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.6)">WORKING DRAWING</text>
+        <text x="450" y="442" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">SKS ASSOCIATES  ·  DRAWN: RESHMA</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Working &amp; Build-Ready</div>
+    </div>
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 03 / 06</span>
+        <span class="si-discipline">Working Drawings</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">Residence <span class="ital">Documentation</span></h2>
+          <div class="si-location">📍 Changanacherry, Kottayam · Proposed Residence</div>
+        </div>
+
+        <p class="si-desc">
+          A complete working drawing set for a proposed two-storey residence — from sanction drawing through to construction-level floor plans, sections, and set-out drawings. All sheets dimensioned and coordinated for site use.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">Building permit / sanction drawing with joinery schedule</div>
+          <div class="output-line">Set-out plan at 1:100 with excavation drawing</div>
+          <div class="output-line">Ground &amp; first floor plans at 1:50 — fully dimensioned</div>
+          <div class="output-line">Sections B-B, X-X, Y-Y with pergola and courtyard details</div>
+          <div class="output-line">Foundation sections AA, BB, CC, DD at scale 1:10</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Sheet Scale</div>
+          <div class="spec-val">1:50 / 1:10</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Floors</div>
+          <div class="spec-val">G + 1</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Output</div>
+          <div class="spec-val">Site-ready</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">Set-out · Sections · Floor Plans · Details</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 04 — Sections / Toilet & Construction Details -->
+  <div class="strip img-right">
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 04 / 06</span>
+        <span class="si-discipline">Working Drawings</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">Wet Area &amp; <span class="ital">Construction Details</span></h2>
+          <div class="si-location">📍 Residence Documentation · Interior Detailing</div>
+        </div>
+
+        <p class="si-desc">
+          Detailed construction documentation for wet areas, toilet pods, stair drawings, and building sections. Each sheet prepared with tile setting out, fixture coordinates, drainage details, and level markings for on-site execution.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">Toilet T1 plan + Section-AA and Section-CC at 1:20</div>
+          <div class="output-line">Shower / toilet wet area — tile layout starts, drain coordinates</div>
+          <div class="output-line">Stair drawing: tread 27cm, rise 18cm — level markings</div>
+          <div class="output-line">Wall tile 20×30, floor slope, geyser and health faucet placement</div>
+          <div class="output-line">Levels: +45 FFL, +210 LVL, +360 LVL, +510 LVL</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Sheet Scale</div>
+          <div class="spec-val">1:20 / 1:10</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Detail Type</div>
+          <div class="spec-val">Wet areas</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Output</div>
+          <div class="spec-val">Site-ready</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">Toilet · Wet Area · Stair · Levels</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+
+    <div class="strip-visual vis-sections">
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid4" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.06)" stroke-width="0.5"/>
+          </pattern>
+          <pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse">
+            <rect width="20" height="20" fill="none" stroke="rgba(79,182,212,0.12)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#141e2a"/>
+        <rect width="700" height="460" fill="url(#grid4)"/>
+
+        <!-- Toilet plan T1 -->
+        <rect x="80" y="80" width="220" height="160" fill="none" stroke="rgba(79,182,212,0.6)" stroke-width="1.5"/>
+        <rect x="80" y="80" width="220" height="160" fill="url(#tile)"/>
+
+        <!-- WC symbol -->
+        <ellipse cx="140" cy="115" rx="22" ry="28" fill="none" stroke="rgba(79,182,212,0.5)" stroke-width="1"/>
+        <ellipse cx="140" cy="120" rx="14" ry="18" fill="none" stroke="rgba(79,182,212,0.3)" stroke-width="0.8"/>
+        <rect x="118" y="84" width="44" height="16" rx="2" fill="none" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+
+        <!-- Shower area -->
+        <rect x="200" y="100" width="90" height="80" fill="rgba(79,182,212,0.06)" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+        <!-- Shower head symbol -->
+        <circle cx="245" cy="120" r="8" fill="none" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <line x1="245" y1="112" x2="245" y2="100" stroke="rgba(79,182,212,0.3)" stroke-width="0.8"/>
+
+        <!-- Drain -->
+        <circle cx="245" cy="168" r="5" fill="none" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <line x1="242" y1="168" x2="248" y2="168" stroke="rgba(79,182,212,0.4)" stroke-width="0.6"/>
+        <line x1="245" y1="165" x2="245" y2="171" stroke="rgba(79,182,212,0.4)" stroke-width="0.6"/>
+
+        <!-- PLAN label -->
+        <text x="190" y="260" font-family="JetBrains Mono" font-size="9" fill="rgba(79,182,212,0.45)" text-anchor="middle">PLAN T1  SCALE 1:20</text>
+
+        <!-- Section elevation right side -->
+        <!-- Wall outline -->
+        <rect x="360" y="80" width="260" height="200" fill="none" stroke="rgba(79,182,212,0.6)" stroke-width="1.5"/>
+        <!-- Tile hatching (wall tiles) -->
+        <rect x="360" y="80" width="260" height="200" fill="url(#tile)"/>
+
+        <!-- False ceiling -->
+        <line x1="360" y1="120" x2="620" y2="120" stroke="rgba(79,182,212,0.45)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="365" y="115" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">FALSE CEILING 6MM</text>
+
+        <!-- Mirror -->
+        <rect x="400" y="130" width="60" height="80" fill="rgba(79,182,212,0.08)" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <text x="430" y="173" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)" text-anchor="middle">MIRROR</text>
+        <text x="430" y="184" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)" text-anchor="middle">80CM HT</text>
+
+        <!-- Level marks -->
+        <line x1="340" y1="80" x2="355" y2="80" stroke="rgba(217,78,31,0.6)" stroke-width="1"/>
+        <text x="330" y="83" font-family="JetBrains Mono" font-size="7.5" fill="rgba(217,78,31,0.7)" text-anchor="end">LEVEL-7</text>
+        <line x1="340" y1="120" x2="355" y2="120" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <text x="330" y="123" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.5)" text-anchor="end">LEVEL-2</text>
+        <line x1="340" y1="280" x2="355" y2="280" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <text x="330" y="283" font-family="JetBrains Mono" font-size="7.5" fill="rgba(79,182,212,0.5)" text-anchor="end">+45 FFL</text>
+
+        <!-- Floor slope arrow -->
+        <line x1="560" y1="268" x2="530" y2="275" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <polygon points="527,278 530,271 533,277" fill="rgba(79,182,212,0.5)"/>
+        <text x="562" y="272" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">SLOPE</text>
+
+        <!-- Section label -->
+        <text x="490" y="300" font-family="JetBrains Mono" font-size="9" fill="rgba(79,182,212,0.45)" text-anchor="middle">SECTION-AA  TOILET T1</text>
+
+        <!-- Sheet block -->
+        <rect x="440" y="415" width="220" height="36" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.8"/>
+        <text x="450" y="428" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.6)">WET AREA DETAILS</text>
+        <text x="450" y="440" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">SCALE: AS SHOWN  ·  DRAWN: RESHMA</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Working Drawings</div>
+    </div>
+  </div>
+
+  <!-- PROJECT 05 — Presentation / 3D Visualization -->
+  <div class="strip img-left">
+
+    <div class="strip-visual vis-presentation">
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid5" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.05)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#1c1812"/>
+        <rect width="700" height="460" fill="url(#grid5)"/>
+
+        <!-- 3D floor plan isometric-style illustration -->
+        <!-- Base floor plate -->
+        <polygon points="100,320 350,200 600,320 350,440" fill="rgba(79,182,212,0.06)" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+
+        <!-- Walls rising -->
+        <polygon points="100,320 100,220 350,100 350,200" fill="rgba(79,182,212,0.1)" stroke="rgba(79,182,212,0.45)" stroke-width="0.8"/>
+        <polygon points="350,200 350,100 600,220 600,320" fill="rgba(79,182,212,0.07)" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+
+        <!-- Interior walls -->
+        <line x1="240" y1="263" x2="240" y2="163" stroke="rgba(79,182,212,0.4)" stroke-width="0.8"/>
+        <line x1="240" y1="263" x2="490" y2="383" stroke="rgba(79,182,212,0.3)" stroke-width="0.8"/>
+        <line x1="350" y1="300" x2="350" y2="200" stroke="rgba(79,182,212,0.35)" stroke-width="0.8"/>
+        <line x1="350" y1="300" x2="600" y2="320" stroke="rgba(79,182,212,0.25)" stroke-width="0.8"/>
+
+        <!-- Furniture symbols (top-down on floor) -->
+        <!-- Bed -->
+        <rect x="130" y="340" width="70" height="45" fill="rgba(79,182,212,0.12)" stroke="rgba(79,182,212,0.4)" stroke-width="0.8" transform="rotate(-30,165,362)"/>
+        <!-- Sofa -->
+        <rect x="280" y="360" width="50" height="30" rx="4" fill="rgba(79,182,212,0.1)" stroke="rgba(79,182,212,0.35)" stroke-width="0.8" transform="rotate(-30,305,375)"/>
+        <!-- Table -->
+        <ellipse cx="420" cy="355" rx="25" ry="15" fill="rgba(79,182,212,0.08)" stroke="rgba(79,182,212,0.35)" stroke-width="0.8" transform="rotate(-30,420,355)"/>
+
+        <!-- Room labels on floor -->
+        <text x="175" y="310" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" transform="rotate(-30,175,310)">MASTER BED</text>
+        <text x="300" y="330" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" transform="rotate(-30,300,330)">LIVING</text>
+        <text x="430" y="320" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" transform="rotate(-30,430,320)">KITCHEN</text>
+
+        <!-- Windows on walls -->
+        <rect x="130" y="250" width="40" height="25" fill="rgba(79,182,212,0.08)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <line x1="130" y1="262" x2="170" y2="262" stroke="rgba(79,182,212,0.3)" stroke-width="0.6"/>
+        <line x1="150" y1="250" x2="150" y2="275" stroke="rgba(79,182,212,0.3)" stroke-width="0.6"/>
+
+        <rect x="200" y="215" width="40" height="25" fill="rgba(79,182,212,0.08)" stroke="rgba(79,182,212,0.5)" stroke-width="0.8"/>
+        <line x1="200" y1="227" x2="240" y2="227" stroke="rgba(79,182,212,0.3)" stroke-width="0.6"/>
+
+        <!-- North arrow -->
+        <circle cx="630" cy="100" r="20" fill="none" stroke="rgba(79,182,212,0.3)" stroke-width="0.8"/>
+        <polygon points="630,82 625,105 630,100 635,105" fill="rgba(79,182,212,0.6)"/>
+        <text x="630" y="116" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" text-anchor="middle">N</text>
+
+        <!-- Scale bar -->
+        <line x1="80" y1="420" x2="180" y2="420" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+        <line x1="80" y1="415" x2="80" y2="425" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+        <line x1="130" y1="415" x2="130" y2="425" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+        <line x1="180" y1="415" x2="180" y2="425" stroke="rgba(79,182,212,0.4)" stroke-width="1"/>
+        <text x="105" y="412" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)" text-anchor="middle">5M</text>
+        <text x="155" y="412" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)" text-anchor="middle">5M</text>
+
+        <!-- Sheet block -->
+        <rect x="440" y="415" width="220" height="36" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.8"/>
+        <text x="450" y="428" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.6)">3D LAYOUT — PRESENTATION</text>
+        <text x="450" y="440" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">D3 STUDIO  ·  DRAWN: RESHMA</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Presentation &amp; Coordination</div>
+    </div>
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 05 / 06</span>
+        <span class="si-discipline">Presentation</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">3D Presentation <span class="ital">&amp; Layout Visuals</span></h2>
+          <div class="si-location">📍 Multi-unit &amp; Residential · Client Presentations</div>
+        </div>
+
+        <p class="si-desc">
+          3D visualisation and presentation drawings prepared for client sign-off and design communication. Includes 3D floor plan cutaways, interior layout views, and high-rise perspective renders — each coordinated with the construction drawing set.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">3D isometric floor plan cutaways — apartment unit layouts</div>
+          <div class="output-line">Multi-storey residential tower exterior perspective</div>
+          <div class="output-line">Interior lighting and space layout visualisations</div>
+          <div class="output-line">Office fit-out ground + first floor plans with lighting layout</div>
+          <div class="output-line">Client-ready presentation format with room area schedule</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Output Type</div>
+          <div class="spec-val">3D visuals</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Format</div>
+          <div class="spec-val">Client-ready</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Use</div>
+          <div class="spec-val">Presentation</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">3D · Layouts · Perspectives · Lighting</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+
+</div>
+  <!-- PROJECT 06 — Vertical Picket Fencing (Residential/Commercial) -->
+  <div class="strip img-right">
+
+    <div class="strip-info">
+      <div class="si-meta">
+        <span class="si-index">Project 06 / 06</span>
+        <span class="si-discipline">Fencing</span>
+      </div>
+
+      <div class="si-body">
+        <div>
+          <h2 class="si-title">Vertical Picket <span class="ital">Fencing Documentation</span></h2>
+          <div class="si-location">📍 Residential Property · Aluminium Picket System</div>
+        </div>
+
+        <p class="si-desc">
+          Full fabrication and installation documentation for a residential aluminium vertical picket fencing system. The project covers multiple bays across the property boundary — each panel dimensioned and detailed for fabrication and on-site assembly, including a large-span elevation with raked sections to follow ground levels.
+        </p>
+
+        <div class="si-outputs">
+          <div class="output-line">Full-length fence elevation — 5400 + 5210 + 4930 mm bays with raked sections</div>
+          <div class="output-line">Panel layout: 2578 / 2545 / 3722 / 3626 / 1809 mm widths — all coordinated</div>
+          <div class="output-line">Vertical picket profile — uniform spacing, powder-coated white finish</div>
+          <div class="output-line">Red rail highlight drawing — horizontal rail location marked for fabrication</div>
+          <div class="output-line">Post positions, panel count, and bay-by-bay dimension breakdown</div>
+        </div>
+      </div>
+
+      <div class="si-specs">
+        <div class="spec-cell">
+          <div class="spec-label">Total Span</div>
+          <div class="spec-val">~15.5m</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Panels</div>
+          <div class="spec-val">5 bays</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">Output</div>
+          <div class="spec-val">Fabrication-ready</div>
+        </div>
+      </div>
+
+      <div class="si-foot">
+        <span class="si-tags">Picket · Aluminium · Elevation · Raked</span>
+        <a class="view-btn" href="#">View Project <span class="arrow">→</span></a>
+      </div>
+    </div>
+
+    <div class="strip-visual" style="background:#111c28">
+      <svg viewBox="0 0 700 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid6" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(79,182,212,0.06)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="460" fill="#111c28"/>
+        <rect width="700" height="460" fill="url(#grid6)"/>
+
+        <!-- Full-length fence elevation — vertical picket style -->
+        <!-- Ground line with rake -->
+        <line x1="50" y1="340" x2="420" y2="340" stroke="rgba(79,182,212,0.35)" stroke-width="1"/>
+        <line x1="420" y1="340" x2="650" y2="320" stroke="rgba(79,182,212,0.35)" stroke-width="1" stroke-dasharray="4,2"/>
+
+        <!-- Top rail — horizontal -->
+        <line x1="50" y1="140" x2="650" y2="140" stroke="rgba(79,182,212,0.6)" stroke-width="2"/>
+
+        <!-- Mid rail — RED highlight as in drawing -->
+        <line x1="50" y1="240" x2="650" y2="240" stroke="rgba(217,78,31,0.8)" stroke-width="2.5"/>
+        <text x="660" y="243" font-family="JetBrains Mono" font-size="7" fill="rgba(217,78,31,0.7)">RAIL</text>
+
+        <!-- Bottom rail -->
+        <line x1="50" y1="330" x2="650" y2="325" stroke="rgba(79,182,212,0.5)" stroke-width="1.5"/>
+
+        <!-- Posts — 6 posts creating 5 bays -->
+        <rect x="48" y="135" width="8" height="210" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+        <rect x="178" y="135" width="8" height="210" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+        <rect x="308" y="135" width="8" height="210" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+        <rect x="438" y="135" width="8" height="210" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+        <rect x="548" y="137" width="8" height="196" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+        <rect x="648" y="139" width="8" height="182" fill="rgba(79,182,212,0.5)" stroke="rgba(79,182,212,0.7)" stroke-width="0.8"/>
+
+        <!-- Vertical pickets — Bay 1 (50-178) -->
+        <g stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round">
+          <line x1="62" y1="143" x2="62" y2="332"/>
+          <line x1="70" y1="143" x2="70" y2="332"/>
+          <line x1="78" y1="143" x2="78" y2="332"/>
+          <line x1="86" y1="143" x2="86" y2="332"/>
+          <line x1="94" y1="143" x2="94" y2="332"/>
+          <line x1="102" y1="143" x2="102" y2="332"/>
+          <line x1="110" y1="143" x2="110" y2="332"/>
+          <line x1="118" y1="143" x2="118" y2="332"/>
+          <line x1="126" y1="143" x2="126" y2="332"/>
+          <line x1="134" y1="143" x2="134" y2="332"/>
+          <line x1="142" y1="143" x2="142" y2="332"/>
+          <line x1="150" y1="143" x2="150" y2="332"/>
+          <line x1="158" y1="143" x2="158" y2="332"/>
+          <line x1="166" y1="143" x2="166" y2="332"/>
+        </g>
+        <!-- Bay 2 (178-308) -->
+        <g stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round">
+          <line x1="192" y1="143" x2="192" y2="332"/>
+          <line x1="200" y1="143" x2="200" y2="332"/>
+          <line x1="208" y1="143" x2="208" y2="332"/>
+          <line x1="216" y1="143" x2="216" y2="332"/>
+          <line x1="224" y1="143" x2="224" y2="332"/>
+          <line x1="232" y1="143" x2="232" y2="332"/>
+          <line x1="240" y1="143" x2="240" y2="332"/>
+          <line x1="248" y1="143" x2="248" y2="332"/>
+          <line x1="256" y1="143" x2="256" y2="332"/>
+          <line x1="264" y1="143" x2="264" y2="332"/>
+          <line x1="272" y1="143" x2="272" y2="332"/>
+          <line x1="280" y1="143" x2="280" y2="332"/>
+          <line x1="288" y1="143" x2="288" y2="332"/>
+          <line x1="298" y1="143" x2="298" y2="332"/>
+        </g>
+        <!-- Bay 3 (308-438) -->
+        <g stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round">
+          <line x1="322" y1="143" x2="322" y2="332"/>
+          <line x1="330" y1="143" x2="330" y2="332"/>
+          <line x1="338" y1="143" x2="338" y2="332"/>
+          <line x1="346" y1="143" x2="346" y2="332"/>
+          <line x1="354" y1="143" x2="354" y2="332"/>
+          <line x1="362" y1="143" x2="362" y2="332"/>
+          <line x1="370" y1="143" x2="370" y2="332"/>
+          <line x1="378" y1="143" x2="378" y2="332"/>
+          <line x1="386" y1="143" x2="386" y2="332"/>
+          <line x1="394" y1="143" x2="394" y2="332"/>
+          <line x1="402" y1="143" x2="402" y2="332"/>
+          <line x1="410" y1="143" x2="410" y2="332"/>
+          <line x1="418" y1="143" x2="418" y2="332"/>
+          <line x1="428" y1="143" x2="428" y2="332"/>
+        </g>
+        <!-- Bay 4+5 raked (438-656) — pickets shorter on right -->
+        <g stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round">
+          <line x1="452" y1="143" x2="452" y2="330"/>
+          <line x1="460" y1="143" x2="460" y2="329"/>
+          <line x1="468" y1="144" x2="468" y2="328"/>
+          <line x1="476" y1="144" x2="476" y2="327"/>
+          <line x1="484" y1="145" x2="484" y2="326"/>
+          <line x1="492" y1="145" x2="492" y2="325"/>
+          <line x1="500" y1="145" x2="500" y2="325"/>
+          <line x1="508" y1="146" x2="508" y2="324"/>
+          <line x1="516" y1="146" x2="516" y2="323"/>
+          <line x1="524" y1="146" x2="524" y2="323"/>
+          <line x1="532" y1="147" x2="532" y2="322"/>
+          <line x1="560" y1="147" x2="560" y2="320"/>
+          <line x1="568" y1="148" x2="568" y2="319"/>
+          <line x1="576" y1="148" x2="576" y2="318"/>
+          <line x1="584" y1="149" x2="584" y2="317"/>
+          <line x1="592" y1="149" x2="592" y2="316"/>
+          <line x1="600" y1="150" x2="600" y2="316"/>
+          <line x1="608" y1="150" x2="608" y2="315"/>
+          <line x1="616" y1="151" x2="616" y2="314"/>
+          <line x1="624" y1="151" x2="624" y2="314"/>
+          <line x1="632" y1="151" x2="632" y2="313"/>
+          <line x1="640" y1="152" x2="640" y2="312"/>
+        </g>
+
+        <!-- Dimension lines -->
+        <line x1="50" y1="110" x2="178" y2="110" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="50" y1="105" x2="50" y2="115" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="178" y1="105" x2="178" y2="115" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <text x="114" y="106" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">5400</text>
+
+        <line x1="178" y1="110" x2="308" y2="110" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="308" y1="105" x2="308" y2="115" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <text x="243" y="106" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">5210</text>
+
+        <line x1="308" y1="110" x2="438" y2="110" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="438" y1="105" x2="438" y2="115" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <text x="373" y="106" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.55)" text-anchor="middle">4930</text>
+
+        <!-- Height dimension -->
+        <line x1="30" y1="140" x2="30" y2="330" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="25" y1="140" x2="35" y2="140" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <line x1="25" y1="330" x2="35" y2="330" stroke="rgba(79,182,212,0.4)" stroke-width="0.7"/>
+        <text x="18" y="238" font-family="JetBrains Mono" font-size="8" fill="rgba(79,182,212,0.5)" text-anchor="middle" transform="rotate(-90,18,238)">1800H</text>
+
+        <!-- Sheet block -->
+        <rect x="440" y="408" width="220" height="44" fill="none" stroke="rgba(79,182,212,0.2)" stroke-width="0.8"/>
+        <text x="450" y="422" font-family="JetBrains Mono" font-size="8.5" fill="rgba(79,182,212,0.6)">FENCING ELEVATION</text>
+        <text x="450" y="434" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.4)">VERTICAL PICKET  ·  DRAWN: RESHMA</text>
+        <text x="450" y="445" font-family="JetBrains Mono" font-size="7" fill="rgba(79,182,212,0.35)">SCALE: AS SHOWN  ·  D3 STUDIO</text>
+      </svg>
+      <div class="vis-overlay"></div>
+      <div class="strip-badge">Fencing &amp; Metal Fab</div>
+    </div>
+  </div>
+
+<!-- END PROJECTS -->
+
+<!-- CTA -->
+<div class="folio-cta">
+  <div class="folio-cta-inner">
+    <div>
+      <h2>Have a project<br/>that needs <span class="ital">drawing<br/>done right?</span></h2>
+      <p>Every set we produce is build-ready — dimensioned, coordinated, and prepared for the site or shop that actually uses it.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="cta-btn solid" href="contact.html">
+        <span>Start a Drawing Set</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="cta-btn" href="tel:+61460787670">
+        <span>+61 460 787 670</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="cta-btn" href="mailto:admin@d3studio.com.au">
+        <span>admin@d3studio.com.au</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-bottom">
+      <div>© 2026 D3 Studio · All rights reserved</div>
+      <div>www.d3studio.com.au</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+  // Filter functionality
+  const btns = document.querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

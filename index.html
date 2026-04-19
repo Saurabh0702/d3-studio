@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>D3 Studio — Drawing Documentation Studio</title>
+<meta name="description" content="D3 Studio — Presentation, Working, Fencing, and Fabrication drawing services for builders, contractors, fabricators, and designers. Build-ready documentation, prepared with precision." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:       #0F1115;
+    --paper:     #F4F1EA;
+    --paper-2:   #EAE6DC;
+    --blueprint: #0B2D5B;
+    --blueprint-2:#12438A;
+    --cyan:      #4FB6D4;
+    --accent:    #D94E1F;
+    --line:      rgba(15,17,21,0.15);
+    --line-strong:rgba(15,17,21,0.35);
+    --muted:     rgba(15,17,21,0.55);
+    --radius:    2px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    line-height:1.5;
+  }
+
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(rgba(15,17,21,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,17,21,0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events:none;
+    z-index:1;
+  }
+  body::after{
+    content:'';
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(rgba(15,17,21,0.04) 1px, transparent 1px);
+    background-size: 4px 4px;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .wrap{position:relative;z-index:2}
+
+  .mono{font-family:'JetBrains Mono',monospace;font-weight:400}
+  .caps{text-transform:uppercase;letter-spacing:0.15em}
+  .tiny{font-size:11px}
+
+  /* =========== NAVBAR =========== */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(244,241,234,0.85);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1440px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;
+  }
+  .logo-svg{height:44px;width:auto}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .logo{
+    display:flex;align-items:center;gap:12px;
+    text-decoration:none;color:var(--ink);
+  }
+  .logo-mark{
+    width:38px;height:38px;
+    background:var(--ink);
+    color:var(--paper);
+    display:grid;place-items:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    position:relative;
+  }
+  .logo-mark::after{
+    content:'';
+    position:absolute;inset:-4px;
+    border:1px solid var(--line-strong);
+  }
+  .logo-text{display:flex;flex-direction:column;line-height:1}
+  .logo-text strong{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  .logo-text span{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:3px;
+  }
+
+  .nav-links{display:flex;gap:36px;align-items:center}
+  .nav-links a{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink);
+    text-decoration:none;
+    position:relative;padding:4px 0;
+  }
+  .nav-links a::before{
+    content:attr(data-num);
+    color:var(--muted);
+    margin-right:8px;font-size:10px;
+  }
+  .nav-links a:hover{color:var(--accent)}
+
+  .nav-cta{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);
+    padding:12px 20px;border:none;cursor:pointer;
+    display:flex;align-items:center;gap:10px;
+    text-decoration:none;
+    transition: all .25s ease;
+  }
+  .nav-cta:hover{background:var(--accent)}
+  .nav-cta .arrow{transition:transform .25s ease}
+  .nav-cta:hover .arrow{transform:translateX(4px)}
+
+  /* =========== HERO =========== */
+  .hero{
+    max-width:1440px;margin:0 auto;
+    padding:80px 40px 60px;
+    position:relative;
+  }
+  .corner{position:absolute;width:28px;height:28px;color:var(--line-strong)}
+  .corner svg{width:100%;height:100%}
+  .corner.tl{top:60px;left:40px}
+  .corner.tr{top:60px;right:40px}
+
+  .hero-meta{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:50px;
+  }
+  .hero-meta .left{display:flex;gap:28px;align-items:baseline}
+  .hero-meta .sheet{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.18em;color:var(--muted);
+    text-transform:uppercase;
+  }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:60px;align-items:end;
+  }
+
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(52px, 9vw, 132px);
+    line-height:0.92;
+    letter-spacing:-0.04em;
+    color:var(--ink);
+  }
+  h1 .ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);
+    font-family:'DM Sans',sans-serif;
+  }
+  h1 .accent-line{
+    display:inline-block;position:relative;
+  }
+  h1 .accent-line::after{
+    content:'';
+    position:absolute;left:0;right:0;bottom:0.12em;
+    height:6px;background:var(--accent);
+    z-index:-1;opacity:0.9;
+  }
+
+  .hero-side{
+    display:flex;flex-direction:column;gap:28px;
+    padding-bottom:20px;
+  }
+  .hero-side p{
+    font-family:'DM Sans',sans-serif;
+    font-size:19px;line-height:1.55;
+    font-weight:300;
+    color:var(--ink);
+    max-width:380px;
+  }
+  .hero-side p em{font-style:italic;color:var(--blueprint)}
+
+  .hero-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;
+    padding:7px 12px;
+    border:1px solid var(--line-strong);
+    color:var(--ink);
+    background:transparent;
+  }
+  .tag.filled{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  .hero-footer{
+    margin-top:70px;
+    display:grid;grid-template-columns: repeat(4, 1fr);
+    border-top:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .hf-cell{
+    padding:20px 24px;
+    border-right:1px solid var(--line);
+  }
+  .hf-cell:last-child{border-right:none}
+  .hf-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--muted);
+    margin-bottom:8px;
+  }
+  .hf-val{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;font-weight:500;
+    letter-spacing:-0.02em;
+  }
+  .hf-val .ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);font-family:'DM Sans',sans-serif;
+  }
+
+  /* =========== SERVICES =========== */
+  .services{
+    max-width:1440px;margin:0 auto;
+    padding:120px 40px 80px;
+  }
+  .section-head{
+    display:grid;
+    grid-template-columns: 200px 1fr 200px;
+    gap:40px;align-items:start;
+    margin-bottom:60px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .section-head .id{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .section-head h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:clamp(36px, 5vw, 64px);
+    line-height:1;letter-spacing:-0.03em;
+  }
+  .section-head h2 .ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);font-family:'DM Sans',sans-serif;
+  }
+  .section-head .aside{
+    font-family:'DM Sans',sans-serif;
+    font-size:14px;line-height:1.5;
+    color:var(--muted);font-style:italic;
+    text-align:right;
+  }
+
+  .service-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:0;
+    border:1px solid var(--line-strong);
+  }
+  .service-card{
+    padding:44px 40px 40px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    position:relative;
+    background:var(--paper);
+    transition:background .3s ease;
+    cursor:pointer;
+    min-height:360px;
+    display:flex;flex-direction:column;
+  }
+  .service-card:nth-child(2n){border-right:none}
+  .service-card:nth-last-child(-n+2){border-bottom:none}
+  .service-card:hover{background:var(--paper-2)}
+
+  .sc-head{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    margin-bottom:28px;
+  }
+  .sc-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.18em;color:var(--muted);
+  }
+  .sc-icon{
+    width:52px;height:52px;
+    border:1px solid var(--line-strong);
+    display:grid;place-items:center;
+    color:var(--ink);
+  }
+  .sc-icon svg{width:26px;height:26px}
+
+  .sc-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:34px;
+    line-height:1.08;letter-spacing:-0.025em;
+    margin-bottom:12px;
+  }
+  .sc-title .ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);font-family:'DM Sans',sans-serif;
+    display:block;
+  }
+  .sc-desc{
+    font-size:15px;line-height:1.6;color:var(--muted);
+    max-width:90%;
+  }
+  .sc-bullets{
+    list-style:none;
+    margin-top:14px;
+    display:flex;flex-direction:column;gap:5px;
+    margin-bottom:auto;
+  }
+  .sc-bullets li{
+    font-size:13px;line-height:1.5;color:var(--muted);
+    padding-left:18px;position:relative;
+  }
+  .sc-bullets li::before{
+    content:'—';
+    position:absolute;left:0;
+    color:var(--accent);font-size:11px;top:1px;
+  }
+  .sc-foot{
+    margin-top:32px;
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:18px;
+    border-top:1px dashed var(--line-strong);
+  }
+  .sc-tags{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .sc-link{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--ink);
+    display:flex;align-items:center;gap:8px;
+    text-decoration:none;
+    transition:color .2s ease;
+  }
+  .service-card:hover .sc-link{color:var(--accent)}
+  .sc-link .arrow{transition:transform .25s ease}
+  .service-card:hover .sc-link .arrow{transform:translateX(4px)}
+
+  /* =========== ABOUT =========== */
+  .about{
+    background:var(--ink);
+    color:var(--paper);
+    padding:140px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .about::before{
+    content:'';
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events:none;
+  }
+  .about-inner{
+    max-width:1440px;margin:0 auto;
+    padding:0 40px;
+    position:relative;z-index:2;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:100px;align-items:center;
+  }
+  .about-left .mono-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--cyan);
+    margin-bottom:30px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .about-left .mono-label::before{
+    content:'';width:28px;height:1px;background:var(--cyan);
+  }
+  .about-left h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:clamp(38px, 5vw, 64px);
+    line-height:1.05;letter-spacing:-0.03em;
+    margin-bottom:30px;
+  }
+  .about-left h3 .ital{
+    font-style:italic;font-weight:300;color:var(--cyan);
+    font-family:'DM Sans',sans-serif;
+  }
+  .about-left p{
+    font-family:'DM Sans',sans-serif;
+    font-weight:300;
+    font-size:18px;line-height:1.6;
+    color:rgba(244,241,234,0.75);
+    max-width:500px;
+    margin-bottom:20px;
+  }
+
+  .about-right{
+    border:1px solid rgba(255,255,255,0.15);
+    padding:50px;
+    position:relative;
+  }
+  .about-right::before,
+  .about-right::after{
+    content:'';position:absolute;
+    width:12px;height:12px;
+    border:1px solid var(--cyan);
+  }
+  .about-right::before{top:-6px;left:-6px;border-right:none;border-bottom:none}
+  .about-right::after{bottom:-6px;right:-6px;border-left:none;border-top:none}
+
+  .ar-title{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--cyan);
+    margin-bottom:36px;
+    padding-bottom:16px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .ar-list{list-style:none;display:flex;flex-direction:column;gap:22px}
+  .ar-list li{
+    display:grid;
+    grid-template-columns: 56px 1fr;
+    gap:20px;align-items:baseline;
+    padding-bottom:22px;
+    border-bottom:1px dashed rgba(255,255,255,0.1);
+  }
+  .ar-list li:last-child{border-bottom:none;padding-bottom:0}
+  .ar-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;color:var(--cyan);letter-spacing:0.1em;
+  }
+  .ar-body strong{
+    display:block;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;font-weight:500;
+    margin-bottom:4px;letter-spacing:-0.015em;
+  }
+  .ar-body span{
+    font-size:13px;color:rgba(244,241,234,0.55);
+    line-height:1.5;
+  }
+
+  /* =========== MARQUEE =========== */
+  .marquee{
+    padding:40px 0;
+    border-top:1px solid var(--line-strong);
+    border-bottom:1px solid var(--line-strong);
+    overflow:hidden;
+    background:var(--paper);
+  }
+  .marq-track{
+    display:flex;gap:60px;align-items:center;
+    animation:scroll 40s linear infinite;
+    width:max-content;
+  }
+  .marq-track span{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:52px;font-weight:600;
+    letter-spacing:-0.03em;white-space:nowrap;
+  }
+  .marq-track span.ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);font-family:'DM Sans',sans-serif;
+  }
+  .marq-track .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);flex-shrink:0;
+  }
+  @keyframes scroll{
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+  }
+
+  /* =========== SCOPE =========== */
+  .scope{
+    max-width:1440px;margin:0 auto;
+    padding:120px 40px;
+  }
+  .scope-grid{
+    display:grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap:80px;align-items:start;
+  }
+  .scope-left h4{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:clamp(32px, 4vw, 52px);
+    line-height:1.05;letter-spacing:-0.025em;
+    margin-bottom:24px;
+  }
+  .scope-left h4 .ital{
+    font-style:italic;font-weight:300;
+    color:var(--blueprint);font-family:'DM Sans',sans-serif;
+  }
+  .scope-left p{
+    font-size:15px;line-height:1.65;color:var(--muted);
+    max-width:380px;
+    margin-bottom:20px;
+  }
+
+  .scope-right{
+    display:grid;grid-template-columns: repeat(2, 1fr);
+    gap:24px;
+  }
+  .scope-item{
+    padding:28px 24px;
+    background:var(--paper-2);
+    position:relative;
+    border:1px solid var(--line);
+  }
+  .scope-item::before{
+    content:'';
+    position:absolute;top:0;left:0;
+    width:36px;height:3px;background:var(--accent);
+  }
+  .scope-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:0.2em;
+    text-transform:uppercase;color:var(--muted);
+    margin-bottom:10px;
+  }
+  .scope-val{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;font-weight:500;
+    letter-spacing:-0.015em;line-height:1.2;
+  }
+
+  /* =========== CTA =========== */
+  .cta{
+    max-width:1440px;margin:0 auto;
+    padding:100px 40px 80px;
+  }
+  .cta-box{
+    padding:90px 80px;
+    background:var(--paper-2);
+    border:1px solid var(--line-strong);
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-box::before{
+    content:'';
+    position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 20px,
+        rgba(15,17,21,0.025) 20px 21px
+      );
+    pointer-events:none;
+  }
+  .cta-inner{
+    position:relative;z-index:2;
+    display:grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap:60px;align-items:center;
+  }
+  .cta-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.22em;
+    text-transform:uppercase;color:var(--accent);
+    margin-bottom:22px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .cta-tag::before{
+    content:'';width:28px;height:1px;background:var(--accent);
+  }
+  .cta h5{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(42px, 5.5vw, 78px);
+    line-height:0.95;letter-spacing:-0.04em;
+  }
+  .cta h5 .ital{
+    font-style:italic;font-weight:300;font-family:'DM Sans',sans-serif;
+  }
+  .cta-right{
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .cta-btn{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 28px;
+    background:var(--ink);color:var(--paper);
+    text-decoration:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;letter-spacing:0.12em;text-transform:uppercase;
+    transition: background .25s ease;
+  }
+  .cta-btn:hover{background:var(--accent)}
+  .cta-btn.outline{
+    background:transparent;color:var(--ink);
+    border:1px solid var(--ink);
+  }
+  .cta-btn.outline:hover{background:var(--ink);color:var(--paper)}
+  .cta-btn .arrow{transition:transform .25s ease}
+  .cta-btn:hover .arrow{transform:translateX(6px)}
+
+  /* =========== FOOTER =========== */
+  footer{
+    background:var(--ink);color:var(--paper);
+    padding:80px 0 40px;
+    position:relative;
+  }
+  .foot-inner{
+    max-width:1440px;margin:0 auto;
+    padding:0 40px;
+  }
+  .foot-top{
+    display:grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap:60px;
+    padding-bottom:60px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .foot-brand{
+    display:flex;flex-direction:column;gap:20px;
+  }
+  .foot-brand .logo-text strong{color:var(--paper);font-size:24px}
+  .foot-brand .logo-mark{background:var(--paper);color:var(--ink)}
+  .foot-brand p{
+    font-family:'DM Sans',sans-serif;
+    font-size:16px;font-weight:300;
+    line-height:1.5;
+    color:rgba(244,241,234,0.6);
+    max-width:360px;
+    font-style:italic;
+  }
+
+  .foot-col h6{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:20px;font-weight:500;
+  }
+  .foot-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .foot-col a{
+    color:rgba(244,241,234,0.7);
+    text-decoration:none;
+    font-size:14.5px;
+    transition:color .2s ease;
+  }
+  .foot-col a:hover{color:var(--cyan)}
+
+  .foot-contact p{
+    color:rgba(244,241,234,0.7);
+    font-size:14.5px;
+    line-height:1.55;
+    margin-bottom:8px;
+  }
+  .foot-contact p strong{
+    color:var(--paper);
+    font-weight:500;
+    display:block;margin-bottom:2px;
+  }
+  .foot-contact .tiny-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9.5px;letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:rgba(244,241,234,0.4);
+    margin-top:2px;
+  }
+
+  .foot-bottom{
+    padding-top:28px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:rgba(244,241,234,0.4);
+  }
+
+  /* =========== RESPONSIVE =========== */
+  @media (max-width: 1024px){
+    .nav-links{display:none}
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .hero-footer{grid-template-columns:repeat(2,1fr)}
+    .hf-cell:nth-child(2){border-right:none}
+    .hf-cell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .section-head{grid-template-columns:1fr}
+    .section-head .aside{text-align:left}
+    .service-grid{grid-template-columns:1fr}
+    .service-card{border-right:none !important;border-bottom:1px solid var(--line) !important}
+    .service-card:last-child{border-bottom:none !important}
+    .about-inner{grid-template-columns:1fr;gap:60px}
+    .scope-grid{grid-template-columns:1fr;gap:50px}
+    .scope-right{grid-template-columns:1fr}
+    .cta-inner{grid-template-columns:1fr;gap:40px}
+    .cta-box{padding:60px 40px}
+    .foot-top{grid-template-columns:1fr 1fr;gap:40px}
+    .foot-brand{grid-column:1/-1}
+  }
+  @media (max-width: 640px){
+    .nav-inner{padding:14px 20px}
+    .nav-cta{padding:10px 14px;font-size:10px}
+    .hero{padding:50px 20px 40px}
+    .corner{display:none}
+    .hero-meta{flex-direction:column;gap:8px;align-items:flex-start}
+    .hero-footer{grid-template-columns:1fr}
+    .hf-cell{border-right:none !important;border-bottom:1px solid var(--line)}
+    .hf-cell:last-child{border-bottom:none}
+    .services,.scope,.cta{padding-left:20px;padding-right:20px}
+    .service-card{padding:32px 24px;min-height:auto}
+    .sc-title{font-size:26px}
+    .about{padding:80px 0}
+    .about-inner{padding:0 20px}
+    .about-right{padding:32px 24px}
+    .marq-track span{font-size:34px}
+    .cta-box{padding:48px 24px}
+    .foot-inner{padding:0 20px}
+    .foot-top{grid-template-columns:1fr;gap:32px;padding-bottom:40px}
+    .foot-bottom{flex-direction:column;gap:12px;text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+        <circle cx="82" cy="116" r="64" fill="#03AAA9"/>
+        <circle cx="82" cy="116" r="36" fill="white"/>
+        <rect x="118" y="34" width="26" height="146" fill="#03AAA9"/>
+        <path d="M 146 34 C 180 34 270 38 270 82 C 270 102 254 114 234 118 C 258 124 274 140 272 166 C 270 196 214 200 170 198 L 146 198 L 146 180 C 164 180 220 182 234 166 C 246 152 234 134 208 130 L 162 130 L 162 108 L 208 108 C 232 104 246 88 238 72 C 230 56 196 50 162 50 L 146 50 Z" fill="#0A1D5D"/>
+        <text x="152" y="220" font-family="'Trebuchet MS',Arial,sans-serif" font-size="26" font-weight="500" letter-spacing="2" fill="#0A1D5D">studio</text>
+        <text x="6" y="238" font-family="Georgia,serif" font-size="14.5" font-style="italic" letter-spacing="0.5" fill="#0A1D5D">Design . Draft . Detail</text>
+      </svg>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-num="01" class="active">Home</a>
+      <a href="index.html#services" data-num="02">Services</a>
+      <a href="about.html" data-num="03">About</a>
+      <a href="portfolio.html" data-num="04">Portfolio</a>
+      <a href="contact.html" data-num="05">Contact</a>
+    </div>
+    <a class="nav-cta" href="contact.html">
+      <span>Start a Project</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="corner tl">
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1">
+      <path d="M0 8 V0 H8" /><circle cx="14" cy="14" r="2.5"/><path d="M12 14 H16 M14 12 V16"/>
+    </svg>
+  </div>
+  <div class="corner tr">
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1">
+      <path d="M20 0 H28 V8" /><circle cx="14" cy="14" r="2.5"/><path d="M12 14 H16 M14 12 V16"/>
+    </svg>
+  </div>
+
+  <div class="hero-meta">
+    <div class="left">
+      <span class="sheet">Sheet 01 / Home</span>
+      <span class="sheet">Rev. 2026</span>
+    </div>
+    <div class="sheet">
+      <span class="tiny">●</span> Studio base — Australia · Int'l
+    </div>
+  </div>
+
+  <div class="hero-grid">
+    <div class="hero-main">
+      <h1>
+        Drawings<br/>
+        that <span class="ital">build</span>—<br/>
+        <span class="accent-line">documented</span><br/>
+        with precision.
+      </h1>
+    </div>
+
+    <aside class="hero-side">
+      <p>
+        A drawing-focused studio for builders, contractors, fabricators, and designers —
+        <em>preparing build-ready documentation</em> with clear detailing and coordination value.
+      </p>
+      <div class="hero-tags">
+        <span class="tag filled">Presentation</span>
+        <span class="tag">Working</span>
+        <span class="tag">Fencing</span>
+        <span class="tag">Fabrication</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="hero-footer">
+    <div class="hf-cell">
+      <div class="hf-label">Core Services</div>
+      <div class="hf-val">04 <span class="ital">disciplines</span></div>
+    </div>
+    <div class="hf-cell">
+      <div class="hf-label">Prepared For</div>
+      <div class="hf-val">Site <span class="ital">&amp; shop</span></div>
+    </div>
+    <div class="hf-cell">
+      <div class="hf-label">Output Type</div>
+      <div class="hf-val">Build-ready</div>
+    </div>
+    <div class="hf-cell">
+      <div class="hf-label">Operating</div>
+      <div class="hf-val">Internationally</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-head">
+    <div class="id">§ 02 — Services</div>
+    <h2>Four disciplines,<br/><span class="ital">one drafting table.</span></h2>
+    <div class="aside">
+      Scope includes presentation drawing, fencing drawing, working drawing, and fabrication drawing — outputs prepared for project delivery.
+    </div>
+  </div>
+
+  <div class="service-grid">
+
+    <!-- 01 Presentation & Coordination Detailing -->
+    <article class="service-card">
+      <div class="sc-head">
+        <div class="sc-num">01 / 04</div>
+        <div class="sc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="3" y="4" width="18" height="14" rx="1"/>
+            <path d="M7 8 H17 M7 12 H13"/>
+            <circle cx="17" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+      <h3 class="sc-title">Presentation
+        <span class="ital">&amp; Coordination Detailing</span>
+      </h3>
+      <p class="sc-desc">Clear drawings and coordinated visuals that translate ideas into structured, workable outputs.</p>
+      <ul class="sc-bullets">
+        <li>Concept drawings and presentation layouts</li>
+        <li>Coordination with client / consultant inputs</li>
+        <li>Converting ideas into clear, structured visuals</li>
+      </ul>
+      <div class="sc-foot">
+        <span class="sc-tags">Concepts · Layouts · Coordination</span>
+        <a class="sc-link" href="#">View <span class="arrow">→</span></a>
+      </div>
+    </article>
+
+    <!-- 02 Kitchen & Fabrication Detailing -->
+    <article class="service-card">
+      <div class="sc-head">
+        <div class="sc-num">02 / 04</div>
+        <div class="sc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="2" y="6" width="20" height="14" rx="1"/>
+            <path d="M2 10 H22 M7 6 V4 M12 6 V4 M17 6 V4"/>
+            <path d="M6 14 H10 M14 14 H18"/>
+          </svg>
+        </div>
+      </div>
+      <h3 class="sc-title">Kitchen
+        <span class="ital">&amp; Fabrication Detailing</span>
+      </h3>
+      <p class="sc-desc">Precise, fabrication-ready drawings for kitchens and custom joinery elements.</p>
+      <ul class="sc-bullets">
+        <li>Kitchen layouts and cabinetry detailing</li>
+        <li>Joinery breakdowns and material logic</li>
+        <li>Fabrication-ready drawings for manufacturing</li>
+      </ul>
+      <div class="sc-foot">
+        <span class="sc-tags">Kitchens · Joinery · Cabinets</span>
+        <a class="sc-link" href="#">View <span class="arrow">→</span></a>
+      </div>
+    </article>
+
+    <!-- 03 Fencing Options & Fabrication Drawings -->
+    <article class="service-card">
+      <div class="sc-head">
+        <div class="sc-num">03 / 04</div>
+        <div class="sc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M4 20 V4 M9 20 V4 M14 20 V4 M19 20 V4"/>
+            <path d="M3 8 H21 M3 14 H21"/>
+          </svg>
+        </div>
+      </div>
+      <h3 class="sc-title">Fencing Options
+        <span class="ital">&amp; Fabrication Drawings</span>
+      </h3>
+      <p class="sc-desc">Buildable fencing solutions with guided option selection and fabrication-ready detailing.</p>
+      <ul class="sc-bullets">
+        <li>Selection and development of suitable fencing options</li>
+        <li>Fencing layouts, panel configurations and gate detailing</li>
+        <li>Drawings prepared for fabrication and installation</li>
+      </ul>
+      <div class="sc-foot">
+        <span class="sc-tags">Aluminium · Metal · Assembly</span>
+        <a class="sc-link" href="#">View <span class="arrow">→</span></a>
+      </div>
+    </article>
+
+    <!-- 04 Working & Build-Ready Drawings and Details -->
+    <article class="service-card">
+      <div class="sc-head">
+        <div class="sc-num">04 / 04</div>
+        <div class="sc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="3" y="3" width="18" height="18"/>
+            <path d="M3 9 H21 M9 3 V21"/>
+            <circle cx="15" cy="15" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+      <h3 class="sc-title">Working
+        <span class="ital">&amp; Build-Ready Drawings</span>
+      </h3>
+      <p class="sc-desc">Fully coordinated drawings prepared for accurate on-site execution.</p>
+      <ul class="sc-bullets">
+        <li>Set-out plans and floor plans from site measurements</li>
+        <li>Dimensions, levels, and installation clarity</li>
+        <li>Drawings prepared for smooth on-site work</li>
+      </ul>
+      <div class="sc-foot">
+        <span class="sc-tags">Set-out · Floor plans · Coordination</span>
+        <a class="sc-link" href="#">View <span class="arrow">→</span></a>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-left">
+      <div class="mono-label">§ 03 — About the Studio</div>
+      <h3>
+        A drawing-focused<br/>studio, built around<br/>
+        <span class="ital">four services.</span>
+      </h3>
+      <p>
+        D3 Studio provides presentation drawing, fencing drawing, working drawing, and fabrication drawing services for builders, contractors, fabricators, and designers.
+      </p>
+      <p>
+        Every output is prepared as practical, build-ready documentation — with clear detailing and coordination value at the core of each sheet we issue.
+      </p>
+    </div>
+
+    <div class="about-right">
+      <div class="ar-title">◇ Why D3 Studio</div>
+      <ul class="ar-list">
+        <li>
+          <span class="ar-num">/ 01</span>
+          <div class="ar-body">
+            <strong>Build-ready documentation</strong>
+            <span>Sheets prepared for actual site and shop use — not theoretical.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ar-num">/ 02</span>
+          <div class="ar-body">
+            <strong>Clear detailing</strong>
+            <span>Coordination value in every drawing, reducing RFIs and rework downstream.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ar-num">/ 03</span>
+          <div class="ar-body">
+            <strong>Focused scope</strong>
+            <span>Four services we do well — instead of a catalogue we half-deliver.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ar-num">/ 04</span>
+          <div class="ar-body">
+            <strong>Working internationally</strong>
+            <span>Australia-based studio, delivering documentation for projects worldwide.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marq-track">
+    <span>Presentation</span><span class="dot"></span>
+    <span class="ital">Fencing</span><span class="dot"></span>
+    <span>Working</span><span class="dot"></span>
+    <span class="ital">Fabrication</span><span class="dot"></span>
+    <span>Presentation</span><span class="dot"></span>
+    <span class="ital">Fencing</span><span class="dot"></span>
+    <span>Working</span><span class="dot"></span>
+    <span class="ital">Fabrication</span><span class="dot"></span>
+  </div>
+</div>
+
+<!-- SCOPE — distinct from Services, shows what clients actually receive -->
+<section class="scope" id="scope">
+  <div class="scope-grid">
+    <div class="scope-left">
+      <div class="mono caps tiny" style="color:var(--muted);margin-bottom:20px">§ 04 — What We Deliver</div>
+      <h4>Prepared for <span class="ital">project delivery</span>, not just presentation.</h4>
+      <p>Every drawing set is built with the detail a site or shop actually needs — dimensions, levels, assembly logic, and coordination built in from the start.</p>
+      <p>Our four disciplines cover the full documentation lifecycle: from concept visuals through to fabrication and build-ready outputs.</p>
+    </div>
+
+    <div class="scope-right">
+      <div class="scope-item">
+        <div class="scope-label">Output / 01</div>
+        <div class="scope-val">Coordinated presentation layouts</div>
+      </div>
+      <div class="scope-item">
+        <div class="scope-label">Output / 02</div>
+        <div class="scope-val">Kitchen &amp; joinery fabrication sheets</div>
+      </div>
+      <div class="scope-item">
+        <div class="scope-label">Output / 03</div>
+        <div class="scope-val">Fencing option drawings &amp; gate details</div>
+      </div>
+      <div class="scope-item">
+        <div class="scope-label">Output / 04</div>
+        <div class="scope-val">Set-out plans &amp; build-ready drawings</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="cta-box">
+    <div class="cta-inner">
+      <div>
+        <div class="cta-tag">Start a drawing set</div>
+        <h5>
+          Have a project<br/>
+          that needs <span class="ital">drawings<br/>done properly?</span>
+        </h5>
+      </div>
+      <div class="cta-right">
+        <a class="cta-btn" href="tel:+61460787670">
+          <span>+61 460 787 670</span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="cta-btn outline" href="mailto:admin@d3studio.com.au">
+          <span>admin@d3studio.com.au</span>
+          <span class="arrow">→</span>
+        </a>
+        <a class="cta-btn outline" href="#">
+          <span>Request a drawing quote</span>
+          <span class="arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+
+      <div class="foot-brand">
+        <a href="index.html">
+        <svg style="height:44px;width:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+          <circle cx="82" cy="116" r="64" fill="#03AAA9"/>
+          <circle cx="82" cy="116" r="36" fill="white"/>
+          <rect x="118" y="34" width="26" height="146" fill="#03AAA9"/>
+          <path d="M 146 34 C 180 34 270 38 270 82 C 270 102 254 114 234 118 C 258 124 274 140 272 166 C 270 196 214 200 170 198 L 146 198 L 146 180 C 164 180 220 182 234 166 C 246 152 234 134 208 130 L 162 130 L 162 108 L 208 108 C 232 104 246 88 238 72 C 230 56 196 50 162 50 L 146 50 Z" fill="#0A1D5D"/>
+          <text x="152" y="220" font-family="Arial,sans-serif" font-size="26" font-weight="500" letter-spacing="2" fill="#0A1D5D">studio</text>
+        </svg>
+      </a>
+        <p>A drawing-focused studio. Presentation, working, fencing, and fabrication drawings — prepared with precision for project delivery.</p>
+      </div>
+
+      <div class="foot-col">
+        <h6>Services</h6>
+        <ul>
+          <li><a href="#">Presentation &amp; Coordination</a></li>
+          <li><a href="#">Kitchen &amp; Fabrication</a></li>
+          <li><a href="#">Fencing &amp; Metal Fab</a></li>
+          <li><a href="#">Working &amp; Build-Ready</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h6>Studio</h6>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Scope</a></li>
+          <li><a href="#">Services</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col foot-contact">
+        <h6>Contact</h6>
+        <p>
+          <strong>Reshma</strong>
+          <span>+61 460 787 670</span>
+          <span class="tiny-label">d3studio.com.au</span>
+        </p>
+        <p style="margin-top:14px">
+          <strong>admin@d3studio.com.au</strong>
+        </p>
+        <p style="margin-top:14px">
+          <strong>Studio Base</strong>
+          Australia · Working Internationally
+        </p>
+      </div>
+
+    </div>
+
+    <div class="foot-bottom">
+      <div>© 2026 D3 Studio · All rights reserved</div>
+      <div>www.d3studio.com.au</div>
+    </div>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
